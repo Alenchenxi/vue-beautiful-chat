@@ -23,22 +23,8 @@
     </div>
     <form
       class="sc-user-input"
-      :class="{active: inputActive}"
-      :style="{background: colors.userInput.bg}"
+      :style="{background: 'initial'}"
     >
-      <div
-        ref="userInput"
-        role="button"
-        tabIndex="0"
-        contentEditable="true"
-        :placeholder="placeholder"
-        class="sc-user-input--text"
-        :style="{color: colors.userInput.text}"
-        @focus="setInputActive(true)"
-        @blur="setInputActive(false)"
-        @keydown="handleKey"
-        @focusUserInput="focusUserInput()"
-      ></div>
       <div class="sc-user-input--buttons">
         <div v-if="showEmoji && !isEditing" class="sc-user-input--button">
           <EmojiIcon :on-emoji-picked="_handleEmojiPicked" :color="colors.userInput.text" />
@@ -74,6 +60,19 @@
           </UserInputButton>
         </div>
       </div>
+      <div
+        ref="userInput"
+        role="button"
+        tabIndex="0"
+        contentEditable="true"
+        :placeholder="placeholder"
+        class="sc-user-input--text"
+        :style="{color: colors.userInput.text}"
+        @focus="setInputActive(true)"
+        @blur="setInputActive(false)"
+        @keydown="handleKey"
+        @focusUserInput="focusUserInput()"
+      ></div>
     </form>
   </div>
 </template>
@@ -292,10 +291,11 @@ export default {
   position: relative;
   bottom: 0;
   display: flex;
-  background-color: #f4f7f9;
+  flex-direction: column;
+  background-color: initial;
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: none;
 }
 
 .sc-user-input--text {
@@ -308,6 +308,7 @@ export default {
   line-height: 1.33;
   white-space: pre-wrap;
   word-wrap: break-word;
+  text-align: left;
   color: #565867;
   -webkit-font-smoothing: antialiased;
   max-height: 200px;
@@ -326,17 +327,13 @@ export default {
 .sc-user-input--buttons {
   display: flex;
   align-items: center;
-  padding: 0 4px;
+  justify-content: flex-start;
+  order: -1;
+  padding: 8px 8px 0;
 }
 
 .sc-user-input--button {
   margin: 0 4px;
-}
-
-.sc-user-input.active {
-  box-shadow: none;
-  background-color: white;
-  box-shadow: 0px -5px 20px 0px rgba(150, 165, 190, 0.2);
 }
 
 .file-container {

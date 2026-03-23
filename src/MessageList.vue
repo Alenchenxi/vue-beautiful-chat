@@ -2,7 +2,6 @@
   <div
     ref="scrollList"
     class="sc-message-list"
-    :style="{backgroundColor: colors.messageList.bg}"
     @scroll="handleScroll"
   >
     <Message
@@ -118,6 +117,7 @@ export default {
 .sc-message-list {
   height: 80%;
   overflow-y: auto;
+  background-color: rgb(245, 245, 245);
   background-size: 100%;
   padding: 40px 20px;
 }

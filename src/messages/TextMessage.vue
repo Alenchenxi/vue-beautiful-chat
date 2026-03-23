@@ -1,7 +1,7 @@
 <template>
-  <div class="sc-message--text" :style="messageColors">
+  <div class="sc-message--text">
     <template>
-      <div class="sc-message--toolbox" :style="{background: messageColors.backgroundColor}">
+      <div class="sc-message--toolbox" :style="{background: '#fff'}">
         <button v-if="showEdition && me && message.id" :disabled="isEditing" @click="edit">
           <IconBase :color="isEditing ? 'black' : messageColors.color" width="10" icon-name="edit">
             <IconEdit />
@@ -95,6 +95,10 @@ export default {
   line-height: 1.4;
   position: relative;
   -webkit-font-smoothing: subpixel-antialiased;
+  color: #263238;
+  background-color: #fff;
+  max-width: calc(100% - 120px);
+  word-wrap: break-word;
   .sc-message--text-content {
     white-space: pre-wrap;
   }
@@ -123,7 +127,7 @@ export default {
         outline: none;
       }
     }
-    & /deep/ svg {
+    & ::v-deep svg {
       margin-left: 5px;
     }
   }
@@ -132,16 +136,7 @@ export default {
   }
 }
 
-.sc-message--content.sent .sc-message--text {
-  color: white;
-  background-color: #4e8cff;
-  max-width: calc(100% - 120px);
-  word-wrap: break-word;
-}
-
 .sc-message--content.received .sc-message--text {
-  color: #263238;
-  background-color: #f4f7f9;
   margin-right: 40px;
 }
 
