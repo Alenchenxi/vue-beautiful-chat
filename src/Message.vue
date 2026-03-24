@@ -12,55 +12,55 @@
         <span v-if="showAssistantNickname" class="sc-message--nickname">{{ authorName }}</span>
         <span class="sc-message--time">{{ formattedMessageTime }}</span>
       </div>
-      <div class="sc-message--content-wrapper">
+      <div class="sc-message--content-wrapper" :class="{sent: message.author === 'me'}">
         <slot name="user-avatar" :message="message" :user="user">
-        <div
-          v-if="message.type !== 'system' && authorName && authorName !== 'me'"
-          v-tooltip="authorName"
-          :title="authorName"
-          class="sc-message--avatar"
-          :style="{
-            backgroundImage: `url(${chatImageUrl})`
-          }"
-        ></div>
-      </slot>
+          <div
+            v-if="message.type !== 'system' && authorName && authorName !== 'me'"
+            v-tooltip="authorName"
+            :title="authorName"
+            class="sc-message--avatar"
+            :style="{
+              backgroundImage: `url(${chatImageUrl})`
+            }"
+          ></div>
+        </slot>
 
-      <TextMessage
-        v-if="message.type === 'text'"
-        :message="message"
-        :message-colors="messageColors"
-        :message-styling="messageStyling"
-        @remove="$emit('remove')"
-      >
-        <template v-slot:default="scopedProps">
-          <slot
-            name="text-message-body"
-            :message="scopedProps.message"
-            :messageText="scopedProps.messageText"
-            :messageColors="scopedProps.messageColors"
-            :me="scopedProps.me"
-          >
-          </slot>
-        </template>
-        <template v-slot:text-message-toolbox="scopedProps">
-          <slot name="text-message-toolbox" :message="scopedProps.message" :me="scopedProps.me">
-          </slot>
-        </template>
-      </TextMessage>
-      <EmojiMessage v-else-if="message.type === 'emoji'" :data="message.data" />
-      <FileMessage
-        v-else-if="message.type === 'file'"
-        :data="message.data"
-        :message-colors="messageColors"
-      />
-      <TypingMessage v-else-if="message.type === 'typing'" :message-colors="messageColors" />
-      <SystemMessage
-        v-else-if="message.type === 'system'"
-        :data="message.data"
-        :message-colors="messageColors"
-      >
-        <slot name="system-message-body" :message="message.data"> </slot>
-      </SystemMessage>
+        <TextMessage
+          v-if="message.type === 'text'"
+          :message="message"
+          :message-colors="messageColors"
+          :message-styling="messageStyling"
+          @remove="$emit('remove')"
+        >
+          <template v-slot:default="scopedProps">
+            <slot
+              name="text-message-body"
+              :message="scopedProps.message"
+              :messageText="scopedProps.messageText"
+              :messageColors="scopedProps.messageColors"
+              :me="scopedProps.me"
+            >
+            </slot>
+          </template>
+          <template v-slot:text-message-toolbox="scopedProps">
+            <slot name="text-message-toolbox" :message="scopedProps.message" :me="scopedProps.me">
+            </slot>
+          </template>
+        </TextMessage>
+        <EmojiMessage v-else-if="message.type === 'emoji'" :data="message.data" />
+        <FileMessage
+          v-else-if="message.type === 'file'"
+          :data="message.data"
+          :message-colors="messageColors"
+        />
+        <TypingMessage v-else-if="message.type === 'typing'" :message-colors="messageColors" />
+        <SystemMessage
+          v-else-if="message.type === 'system'"
+          :data="message.data"
+          :message-colors="messageColors"
+        >
+          <slot name="system-message-body" :message="message.data"> </slot>
+        </SystemMessage>
       </div>
     </div>
   </div>
@@ -112,7 +112,9 @@ export default {
     },
     showAssistantNickname() {
       const name = (this.authorName || '').toLowerCase().replace(/\s+/g, '')
-      return this.message.author !== 'me' && this.message.type !== 'system' && name.includes('ai小助手')
+      return (
+        this.message.author !== 'me' && this.message.type !== 'system' && name.includes('ai小助手')
+      )
     },
     showMessageHeader() {
       return this.message.type !== 'system' && !!this.formattedMessageTime
@@ -192,8 +194,6 @@ export default {
 </script>
 
 <style lang="scss">
-/* TODO: re-org and scope this style block */
-
 .sc-message {
   margin-bottom: 10px;
   display: flex;
@@ -230,8 +230,14 @@ export default {
   gap: 8px;
 }
 
-.sc-message--content-wrapper{
+.sc-message--content-wrapper {
   display: flex;
+}
+
+.sc-message--content-wrapper.sent {
+  width: inherit;
+  flex-wrap: inherit;
+  justify-content: flex-end;
 }
 
 .sc-message--content.sent .sc-message--header {
