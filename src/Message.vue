@@ -8,6 +8,10 @@
         system: message.type === 'system'
       }"
     >
+      <div v-if="showMessageHeader" class="sc-message--header">
+        <span v-if="showAssistantNickname" class="sc-message--nickname">{{ authorName }}</span>
+        <span class="sc-message--time">{{ formattedMessageTime }}</span>
+      </div>
       <slot name="user-avatar" :message="message" :user="user">
         <div
           v-if="message.type !== 'system' && authorName && authorName !== 'me'"
@@ -104,6 +108,33 @@ export default {
     messageColors() {
       return this.message.author === 'me' ? this.sentColorsStyle : this.receivedColorsStyle
     },
+    showAssistantNickname() {
+      const name = (this.authorName || '').toLowerCase().replace(/\s+/g, '')
+      return this.message.author !== 'me' && this.message.type !== 'system' && name.includes('ai小助手')
+    },
+    showMessageHeader() {
+      return this.message.type !== 'system' && !!this.formattedMessageTime
+    },
+    formattedMessageTime() {
+      const dt = this.resolveMessageDate()
+      if (!dt) return ''
+      const now = new Date()
+      const pad2 = (n) => String(n).padStart(2, '0')
+      const hhmmss = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:${pad2(dt.getSeconds())}`
+      const mmdd = `${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`
+      const yy = String(dt.getFullYear()).slice(-2)
+      if (
+        dt.getFullYear() === now.getFullYear() &&
+        dt.getMonth() === now.getMonth() &&
+        dt.getDate() === now.getDate()
+      ) {
+        return hhmmss
+      }
+      if (dt.getFullYear() === now.getFullYear()) {
+        return `${mmdd} ${hhmmss}`
+      }
+      return `${yy}-${mmdd} ${hhmmss}`
+    },
     receivedColorsStyle() {
       return {
         color: this.colors.receivedMessage.text,
@@ -115,6 +146,44 @@ export default {
         color: this.colors.sentMessage.text,
         backgroundColor: this.colors.sentMessage.bg
       }
+    }
+  },
+  methods: {
+    resolveMessageDate() {
+      const parseToDate = (v) => {
+        if (v == null || v === '') return null
+        if (v instanceof Date) return isNaN(v.getTime()) ? null : v
+        if (typeof v === 'number') {
+          const d = new Date(v)
+          return isNaN(d.getTime()) ? null : d
+        }
+        const s = String(v).trim()
+        if (!s) return null
+        if (/^\d+$/.test(s)) {
+          const d = new Date(Number(s))
+          return isNaN(d.getTime()) ? null : d
+        }
+        const d = new Date(s.replace(' ', 'T'))
+        return isNaN(d.getTime()) ? null : d
+      }
+      const data = this.message && this.message.data ? this.message.data : {}
+      let dt =
+        parseToDate(this.message.timestamp) ||
+        parseToDate(this.message.time) ||
+        parseToDate(this.message.createdAt) ||
+        parseToDate(data.timestamp) ||
+        parseToDate(data.time) ||
+        parseToDate(data.createdAt)
+      if (dt) return dt
+      if (this.message && this.message.id) {
+        const m = String(this.message.id).match(/msg-(\d{10,13})/)
+        if (m) {
+          const n = Number(m[1])
+          dt = new Date(m[1].length === 10 ? n * 1000 : n)
+          if (!isNaN(dt.getTime())) return dt
+        }
+      }
+      return null
     }
   }
 }
@@ -137,6 +206,7 @@ export default {
 .sc-message--content {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
 }
 
 .sc-message--content.sent {
@@ -145,6 +215,30 @@ export default {
 
 .sc-message--content.system {
   justify-content: center;
+}
+
+.sc-message--header {
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-message--content.sent .sc-message--header {
+  justify-content: flex-end;
+}
+
+.sc-message--content.received .sc-message--header {
+  justify-content: flex-start;
+  padding-left: 45px;
+}
+
+.sc-message--nickname {
+  color: #666;
 }
 
 .sc-message--content.sent .sc-message--avatar {
