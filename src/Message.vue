@@ -12,7 +12,8 @@
         <span v-if="showAssistantNickname" class="sc-message--nickname">{{ authorName }}</span>
         <span class="sc-message--time">{{ formattedMessageTime }}</span>
       </div>
-      <slot name="user-avatar" :message="message" :user="user">
+      <div class="sc-message--content-wrapper">
+        <slot name="user-avatar" :message="message" :user="user">
         <div
           v-if="message.type !== 'system' && authorName && authorName !== 'me'"
           v-tooltip="authorName"
@@ -60,6 +61,7 @@
       >
         <slot name="system-message-body" :message="message.data"> </slot>
       </SystemMessage>
+      </div>
     </div>
   </div>
 </template>
@@ -226,6 +228,10 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.sc-message--content-wrapper{
+  display: flex;
 }
 
 .sc-message--content.sent .sc-message--header {
