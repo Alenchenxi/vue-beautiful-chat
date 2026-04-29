@@ -21,45 +21,7 @@
           title="Remove the file"
       /></span>
     </div>
-    <form
-      class="sc-user-input"
-      :style="{background: 'initial'}"
-    >
-      <div class="sc-user-input--buttons">
-        <div v-if="showEmoji && !isEditing" class="sc-user-input--button">
-          <EmojiIcon :on-emoji-picked="_handleEmojiPicked" :color="colors.userInput.text" />
-        </div>
-        <div v-if="showFile && !isEditing" class="sc-user-input--button">
-          <FileIcons :on-change="_handleFileSubmit" :color="colors.userInput.text" />
-        </div>
-        <div v-if="isEditing" class="sc-user-input--button">
-          <UserInputButton
-            :color="colors.userInput.text"
-            tooltip="Cancel"
-            @click.native.prevent="_editFinish"
-          >
-            <IconCross />
-          </UserInputButton>
-        </div>
-        <div class="sc-user-input--button">
-          <UserInputButton
-            v-if="isEditing"
-            :color="colors.userInput.text"
-            tooltip="Edit"
-            @click.native.prevent="_editText"
-          >
-            <IconOk />
-          </UserInputButton>
-          <UserInputButton
-            v-else
-            :color="colors.userInput.text"
-            tooltip="Send"
-            @click.native.prevent="_submitText"
-          >
-            <IconSend />
-          </UserInputButton>
-        </div>
-      </div>
+    <form class="sc-user-input" :style="{background: 'initial'}">
       <div
         ref="userInput"
         role="button"
@@ -73,6 +35,41 @@
         @keydown="handleKey"
         @focusUserInput="focusUserInput()"
       ></div>
+      <div class="sc-user-input--buttons">
+        <div v-if="showEmoji && !isEditing" class="sc-user-input--button">
+          <EmojiIcon :on-emoji-picked="_handleEmojiPicked" :color="colors.userInput.text" />
+        </div>
+        <div v-if="showFile && !isEditing" class="sc-user-input--button">
+          <FileIcons :on-change="_handleFileSubmit" :color="colors.userInput.text" />
+        </div>
+        <div v-if="isEditing" class="sc-user-input--button">
+          <UserInputButton
+            :color="colors.userInput.text"
+            tooltip="取消"
+            @click.native.prevent="_editFinish"
+          >
+            <IconCross />
+          </UserInputButton>
+        </div>
+        <div class="sc-user-input--button">
+          <UserInputButton
+            v-if="isEditing"
+            :color="colors.userInput.text"
+            tooltip="编辑"
+            @click.native.prevent="_editText"
+          >
+            <IconOk />
+          </UserInputButton>
+          <UserInputButton
+            v-else
+            :color="colors.userInput.text"
+            tooltip="发送"
+            @click.native.prevent="_submitText"
+          >
+            <IconSend />
+          </UserInputButton>
+        </div>
+      </div>
     </form>
   </div>
 </template>
@@ -286,34 +283,42 @@ export default {
 
 <style scoped>
 .sc-user-input {
-  min-height: 55px;
-  margin: 0px;
+  min-height: 52px;
+  margin: 8px 10px 10px;
   position: relative;
   bottom: 0;
   display: flex;
   flex-direction: column;
-  background-color: initial;
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
-  transition: none;
+  background-color: #f7f8fc;
+  border-radius: 16px;
+  border: 1px solid #e4e8f0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sc-user-input:focus-within {
+  border-color: #4e8cff;
+  box-shadow: 0 0 0 3px rgba(78, 140, 255, 0.1);
+  background-color: #fff;
 }
 
 .sc-user-input--text {
   flex-grow: 1;
   outline: none;
-  border-bottom-left-radius: 10px;
+  border: none;
+  border-radius: 16px 16px 0 0;
   box-sizing: border-box;
-  padding: 18px;
-  font-size: 15px;
-  line-height: 1.33;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.4;
   white-space: pre-wrap;
   word-wrap: break-word;
   text-align: left;
-  color: #565867;
+  color: #333;
   -webkit-font-smoothing: antialiased;
   max-height: 200px;
   overflow-x: hidden;
   overflow-y: auto;
+  background: transparent;
 }
 
 .sc-user-input--text:empty:before {
@@ -328,17 +333,17 @@ export default {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  order: -1;
   padding: 8px 8px 0;
+  margin-bottom: 8px;
 }
 
 .sc-user-input--button {
-  margin: 0 4px;
+  margin: 0 2px;
 }
 
 .file-container {
   background-color: #f4f7f9;
-  border-top-left-radius: 10px;
+  border-top-left-radius: 16px;
   padding: 5px 20px;
   color: #565867;
 }

@@ -1,5 +1,16 @@
 <template>
-  <div class="sc-chat-window" :class="{opened: isOpen, closed: !isOpen, expanded: isExpanded}">
+  <div
+    ref="chatWindow"
+    class="sc-chat-window"
+    :class="{
+      'opened': isOpen,
+      'closed': !isOpen,
+      'expanded': isExpanded,
+      'is-dragging': isDragging,
+      'is-resizing': isResizing
+    }"
+    :style="windowStyle"
+  >
     <Header
       v-if="showHeader"
       :title="title"
@@ -7,6 +18,7 @@
       @close="$emit('close')"
       @userList="handleUserListToggle"
       @expandToggle="handleExpandToggle"
+      @mousedown.native="startDrag"
     >
       <template>
         <slot name="header"> </slot>
@@ -56,6 +68,23 @@
       @onType="$emit('onType')"
       @edit="$emit('edit', $event)"
     />
+    <!-- Resize handles -->
+    <div
+      class="sc-resize-handle sc-resize-tl"
+      @mousedown.stop.prevent="startResize('tl', $event)"
+    ></div>
+    <div
+      class="sc-resize-handle sc-resize-tr"
+      @mousedown.stop.prevent="startResize('tr', $event)"
+    ></div>
+    <div
+      class="sc-resize-handle sc-resize-bl"
+      @mousedown.stop.prevent="startResize('bl', $event)"
+    ></div>
+    <div
+      class="sc-resize-handle sc-resize-br"
+      @mousedown.stop.prevent="startResize('br', $event)"
+    ></div>
   </div>
 </template>
 
@@ -129,15 +158,74 @@ export default {
   data() {
     return {
       showUserList: false,
-      isExpanded: false
+      isExpanded: false,
+      // Drag state
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartLeft: 0,
+      dragStartTop: 0,
+      // Resize state
+      isResizing: false,
+      resizeDir: '',
+      resizeStartX: 0,
+      resizeStartY: 0,
+      resizeStartWidth: 0,
+      resizeStartHeight: 0,
+      resizeStartLeft: 0,
+      resizeStartTop: 0,
+      // Window position & size
+      windowLeft: null,
+      windowTop: null,
+      windowWidth: null,
+      windowHeight: null,
+      // Original defaults
+      defaultRight: 25,
+      defaultBottom: 100,
+      defaultWidth: 370,
+      defaultHeight: null, // will be set from CSS
+      minSize: {width: 300, height: 350},
+      maxSize: {width: 1400, height: 800}
     }
   },
   computed: {
     messages() {
-      let messages = this.messageList
-
-      return messages
+      return this.messageList
+    },
+    windowStyle() {
+      const style = {}
+      if (this.windowLeft !== null) {
+        style.left = this.windowLeft + 'px'
+        style.right = 'auto'
+      }
+      if (this.windowTop !== null) {
+        style.top = this.windowTop + 'px'
+        style.bottom = 'auto'
+      }
+      if (this.windowWidth !== null) {
+        style.width = this.windowWidth + 'px'
+      }
+      if (this.windowHeight !== null) {
+        style.height = this.windowHeight + 'px'
+        style.maxHeight = 'none'
+      }
+      return style
     }
+  },
+  watch: {
+    isOpen(val) {
+      if (val && this.windowLeft === null) {
+        this.$nextTick(() => {
+          this.resetToDefaultPosition()
+        })
+      }
+    }
+  },
+  beforeDestroy() {
+    document.removeEventListener('mousemove', this.onDrag)
+    document.removeEventListener('mouseup', this.stopDrag)
+    document.removeEventListener('mousemove', this.onResize)
+    document.removeEventListener('mouseup', this.stopResize)
   },
   methods: {
     handleUserListToggle(showUserList) {
@@ -145,9 +233,145 @@ export default {
     },
     handleExpandToggle(isExpanded) {
       this.isExpanded = isExpanded
+      if (isExpanded) {
+        this.windowWidth = 600
+        this.windowHeight = window.innerHeight - 190
+      } else {
+        this.windowWidth = this.defaultWidth
+        this.windowHeight = null
+      }
+    },
+    resetToDefaultPosition() {
+      this.windowLeft = window.innerWidth - this.defaultRight - this.defaultWidth
+      this.windowTop = window.innerHeight - this.defaultBottom - (this.windowHeight || 590)
     },
     getSuggestions() {
       return this.messages.length > 0 ? this.messages[this.messages.length - 1].suggestions : []
+    },
+    // --- Drag ---
+    startDrag(e) {
+      // Only start drag from header (not from buttons inside header)
+      if (e.target.closest('.sc-header--actions')) return
+      this._initDrag(e)
+    },
+    _initDrag(e) {
+      this.isDragging = true
+      // Ensure we have absolute position before dragging
+      this.ensureAbsolutePosition()
+      this.dragStartX = e.clientX
+      this.dragStartY = e.clientY
+      this.dragStartLeft = this.windowLeft
+      this.dragStartTop = this.windowTop
+      document.addEventListener('mousemove', this.onDrag)
+      document.addEventListener('mouseup', this.stopDrag)
+      document.body.style.userSelect = 'none'
+    },
+    onDrag(e) {
+      if (!this.isDragging) return
+      const dx = e.clientX - this.dragStartX
+      const dy = e.clientY - this.dragStartY
+      this.windowLeft = this.dragStartLeft + dx
+      this.windowTop = this.dragStartTop + dy
+    },
+    stopDrag() {
+      this.isDragging = false
+      document.removeEventListener('mousemove', this.onDrag)
+      document.removeEventListener('mouseup', this.stopDrag)
+      document.body.style.userSelect = ''
+    },
+    // --- Resize ---
+    startResize(dir, e) {
+      this.isResizing = true
+      this.resizeDir = dir
+      this.ensureAbsolutePosition()
+      // Ensure width/height is set
+      const el = this.$refs.chatWindow
+      if (this.windowWidth === null) this.windowWidth = el.offsetWidth
+      if (this.windowHeight === null) {
+        this.windowHeight = el.offsetHeight
+        // Update top to match
+        this.windowTop = el.getBoundingClientRect().top
+      }
+      this.resizeStartX = e.clientX
+      this.resizeStartY = e.clientY
+      this.resizeStartWidth = this.windowWidth
+      this.resizeStartHeight = this.windowHeight
+      this.resizeStartLeft = this.windowLeft
+      this.resizeStartTop = this.windowTop
+      document.addEventListener('mousemove', this.onResize)
+      document.addEventListener('mouseup', this.stopResize)
+      document.body.style.userSelect = 'none'
+    },
+    onResize(e) {
+      if (!this.isResizing) return
+      const dx = e.clientX - this.resizeStartX
+      const dy = e.clientY - this.resizeStartY
+      const dir = this.resizeDir
+
+      let newWidth = this.resizeStartWidth
+      let newHeight = this.resizeStartHeight
+      let newLeft = this.resizeStartLeft
+      let newTop = this.resizeStartTop
+
+      // Horizontal
+      if (dir.includes('r')) {
+        newWidth = Math.min(
+          this.maxSize.width,
+          Math.max(this.minSize.width, this.resizeStartWidth + dx)
+        )
+      } else if (dir.includes('l')) {
+        newWidth = Math.min(
+          this.maxSize.width,
+          Math.max(this.minSize.width, this.resizeStartWidth - dx)
+        )
+        if (newWidth > this.minSize.width && newWidth < this.maxSize.width) {
+          newLeft = this.resizeStartLeft + dx
+        } else if (newWidth >= this.maxSize.width) {
+          newLeft = this.resizeStartLeft + (this.resizeStartWidth - this.maxSize.width)
+        } else {
+          newLeft = this.resizeStartLeft + (this.resizeStartWidth - this.minSize.width)
+        }
+      }
+
+      // Vertical
+      if (dir.includes('b')) {
+        newHeight = Math.min(
+          this.maxSize.height,
+          Math.max(this.minSize.height, this.resizeStartHeight + dy)
+        )
+      } else if (dir.includes('t')) {
+        newHeight = Math.min(
+          this.maxSize.height,
+          Math.max(this.minSize.height, this.resizeStartHeight - dy)
+        )
+        if (newHeight > this.minSize.height && newHeight < this.maxSize.height) {
+          newTop = this.resizeStartTop + dy
+        } else if (newHeight >= this.maxSize.height) {
+          newTop = this.resizeStartTop + (this.resizeStartHeight - this.maxSize.height)
+        } else {
+          newTop = this.resizeStartTop + (this.resizeStartHeight - this.minSize.height)
+        }
+      }
+
+      this.windowWidth = newWidth
+      this.windowHeight = newHeight
+      this.windowLeft = newLeft
+      this.windowTop = newTop
+    },
+    stopResize() {
+      this.isResizing = false
+      this.resizeDir = ''
+      document.removeEventListener('mousemove', this.onResize)
+      document.removeEventListener('mouseup', this.stopResize)
+      document.body.style.userSelect = ''
+    },
+    ensureAbsolutePosition() {
+      if (this.windowLeft !== null && this.windowTop !== null) return
+      const el = this.$refs.chatWindow
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      this.windowLeft = rect.left
+      this.windowTop = rect.top
     }
   }
 }
@@ -173,7 +397,7 @@ export default {
   animation: fadeIn;
   animation-duration: 0.3s;
   animation-timing-function: ease-in-out;
-  transition: all 0.3s ease-in-out;
+  transition: width 0.3s ease-in-out, height 0.3s ease-in-out;
   overflow: hidden;
 }
 
@@ -187,7 +411,12 @@ export default {
   width: 600px;
   max-height: calc(100% - 190px);
   height: calc(100% - 190px);
-  transition: all 0.3s ease-in-out;
+}
+
+/* Disable transition while dragging or resizing */
+.sc-chat-window.is-dragging,
+.sc-chat-window.is-resizing {
+  transition: none !important;
 }
 
 @keyframes fadeIn {
@@ -209,6 +438,35 @@ export default {
   text-align: left;
 }
 
+/* Resize handles */
+.sc-resize-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 10;
+}
+
+.sc-resize-tl {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.sc-resize-tr {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.sc-resize-bl {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.sc-resize-br {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
 @media (max-width: 450px) {
   .sc-chat-window {
     width: 100%;
@@ -223,6 +481,9 @@ export default {
   }
   .sc-chat-window.closed {
     bottom: 0px;
+  }
+  .sc-resize-handle {
+    display: none;
   }
 }
 </style>

@@ -1,9 +1,5 @@
 <template>
-  <div
-    ref="scrollList"
-    class="sc-message-list"
-    @scroll="handleScroll"
-  >
+  <div ref="scrollList" class="sc-message-list" @scroll="handleScroll">
     <Message
       v-for="(message, idx) in messages"
       :key="idx"
@@ -117,8 +113,23 @@ export default {
 .sc-message-list {
   height: 80%;
   overflow-y: auto;
-  background-color: rgb(245, 245, 245);
+  background: linear-gradient(180deg, #f0f4f8 0%, #e8edf5 50%, #f0f4f8 100%);
   background-size: 100%;
-  padding: 40px 20px;
+  padding: 20px 16px;
+}
+
+/* Custom scrollbar */
+.sc-message-list::-webkit-scrollbar {
+  width: 5px;
+}
+.sc-message-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sc-message-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+}
+.sc-message-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
 }
 </style>

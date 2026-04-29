@@ -26,15 +26,15 @@ export default {
 
 <style scoped>
 .sc-message--system {
-  padding: 8px 20px;
-  border-radius: 6px;
-  font-weight: 300;
+  padding: 6px 16px;
+  border-radius: 12px;
+  font-weight: 400;
   font-size: 12px;
-  line-height: 1.2;
+  line-height: 1.3;
   white-space: pre-wrap;
   -webkit-font-smoothing: subpixel-antialiased;
-  font-style: italic;
-  opacity: 0.55;
+  background: rgba(0, 0, 0, 0.04);
+  color: #888;
 }
 
 .sc-message--meta {

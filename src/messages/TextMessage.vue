@@ -88,17 +88,18 @@ export default {
 
 <style scoped lang="scss">
 .sc-message--text {
-  padding: 5px 20px;
-  border-radius: 6px;
-  font-weight: 300;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 400;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.5;
   position: relative;
   -webkit-font-smoothing: subpixel-antialiased;
   color: #263238;
   background-color: #fff;
-  max-width: calc(100% - 120px);
+  max-width: calc(100% - 100px);
   word-wrap: break-word;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   .sc-message--text-content {
     white-space: pre-wrap;
   }
@@ -136,8 +137,16 @@ export default {
   }
 }
 
+.sc-message--content.sent .sc-message--text {
+  border-bottom-right-radius: 4px;
+  background-color: #4e8cff;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(78, 140, 255, 0.25);
+}
+
 .sc-message--content.received .sc-message--text {
-  margin-right: 40px;
+  border-bottom-left-radius: 4px;
+  margin-right: 42px;
 }
 
 a.chatLink {

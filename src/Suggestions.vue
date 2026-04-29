@@ -37,15 +37,25 @@ export default {
 .sc-suggestions-row {
   text-align: center;
   background: inherit;
+  padding: 6px 0 2px;
 }
 
 .sc-suggestions-element {
-  margin: 3px;
-  padding: 5px 10px 5px 10px;
+  margin: 3px 4px;
+  padding: 6px 14px;
   border: 1px solid;
-  border-radius: 15px;
-  font-size: 14px;
-  background: inherit;
+  border-radius: 18px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.85);
   cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+}
+
+.sc-suggestions-element:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 </style>

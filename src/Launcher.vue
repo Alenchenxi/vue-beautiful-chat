@@ -250,15 +250,15 @@ export default {
 
 <style scoped>
 .sc-launcher {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   background-position: center;
   background-repeat: no-repeat;
   position: fixed;
   right: 25px;
   bottom: 25px;
   border-radius: 50%;
-  box-shadow: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   transition: box-shadow 0.2s ease-in-out;
   cursor: pointer;
 }
@@ -267,41 +267,39 @@ export default {
   content: '';
   position: relative;
   display: block;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   transition: box-shadow 0.2s ease-in-out;
 }
 
 .sc-launcher .sc-open-icon,
 .sc-launcher .sc-closed-icon {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   position: fixed;
   right: 25px;
   bottom: 25px;
-  transition: opacity 100ms ease-in-out, transform 100ms ease-in-out;
+  transition: opacity 100ms ease-in-out;
 }
 
 .sc-launcher .sc-closed-icon {
-  transition: opacity 100ms ease-in-out, transform 100ms ease-in-out;
-  width: 60px;
-  height: 60px;
+  transition: opacity 100ms ease-in-out;
+  width: 56px;
+  height: 56px;
 }
 
 .sc-launcher .sc-open-icon {
-  padding: 20px;
+  padding: 16px;
   box-sizing: border-box;
   opacity: 1;
 }
 
 .sc-launcher.opened .sc-open-icon {
-  transform: rotate(-90deg);
   opacity: 1;
 }
 
 .sc-launcher.opened .sc-closed-icon {
-  transform: rotate(-90deg);
   opacity: 1;
 }
 
@@ -310,24 +308,39 @@ export default {
 }
 
 .sc-launcher:hover {
-  box-shadow: 0 0px 27px 1.5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Pulse animation for new messages */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
 }
 
 .sc-new-messsages-count {
   position: absolute;
   top: -3px;
-  left: 41px;
+  left: 39px;
   display: flex;
   justify-content: center;
   flex-direction: column;
-  border-radius: 50%;
-  width: 22px;
-  height: 22px;
-  background: #ff4646;
+  border-radius: 12px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: #ff3d57;
   color: white;
   text-align: center;
   margin: auto;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(255, 61, 87, 0.4);
+  animation: none;
 }
 </style>

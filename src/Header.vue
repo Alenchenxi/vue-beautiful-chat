@@ -142,6 +142,8 @@ export default {
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  cursor: move;
+  z-index: 200;
   background-image: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.1) 0%,

@@ -1,6 +1,6 @@
 {
   "name": "vue-beautiful-chat-pro",
-  "version": "2.6.22",
+  "version": "2.6.54",
   "description": "A simple and beautiful Vue chat component backend agnostic.",
   "main": "./dist/vue-beautiful-chat.umd.min.js",
   "repository": "https://github.com/Alenchenxi/vue-beautiful-chat.git",

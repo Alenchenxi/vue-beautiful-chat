@@ -195,7 +195,7 @@ export default {
 
 <style lang="scss">
 .sc-message {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: flex;
   .sc-message--edited {
     opacity: 0.7;
@@ -222,9 +222,9 @@ export default {
 .sc-message--header {
   width: 100%;
   margin-bottom: 4px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.2;
-  color: #999;
+  color: #aaa;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -246,11 +246,16 @@ export default {
 
 .sc-message--content.received .sc-message--header {
   justify-content: flex-start;
-  padding-left: 45px;
+  padding-left: 44px;
 }
 
 .sc-message--nickname {
-  color: #666;
+  color: #888;
+  font-weight: 500;
+}
+
+.sc-message--time {
+  font-variant-numeric: tabular-nums;
 }
 
 .sc-message--content.sent .sc-message--avatar {
@@ -261,11 +266,12 @@ export default {
   background-repeat: no-repeat;
   background-size: 100%;
   background-position: center;
-  min-width: 30px;
-  min-height: 30px;
+  min-width: 32px;
+  min-height: 32px;
   border-radius: 50%;
-  align-self: center;
-  margin-right: 15px;
+  align-self: flex-end;
+  margin-right: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .sc-message--meta {
