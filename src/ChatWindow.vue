@@ -1,11 +1,12 @@
 <template>
-  <div class="sc-chat-window" :class="{opened: isOpen, closed: !isOpen}">
+  <div class="sc-chat-window" :class="{opened: isOpen, closed: !isOpen, expanded: isExpanded}">
     <Header
       v-if="showHeader"
       :title="title"
       :colors="colors"
       @close="$emit('close')"
       @userList="handleUserListToggle"
+      @expandToggle="handleExpandToggle"
     >
       <template>
         <slot name="header"> </slot>
@@ -127,7 +128,8 @@ export default {
   },
   data() {
     return {
-      showUserList: false
+      showUserList: false,
+      isExpanded: false
     }
   },
   computed: {
@@ -140,6 +142,9 @@ export default {
   methods: {
     handleUserListToggle(showUserList) {
       this.showUserList = showUserList
+    },
+    handleExpandToggle(isExpanded) {
+      this.isExpanded = isExpanded
     },
     getSuggestions() {
       return this.messages.length > 0 ? this.messages[this.messages.length - 1].suggestions : []
@@ -157,22 +162,32 @@ export default {
   right: 25px;
   bottom: 100px;
   box-sizing: border-box;
-  box-shadow: 0px 7px 40px 2px rgba(148, 149, 150, 0.1);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
   background: white;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-radius: 10px;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  border-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
   animation: fadeIn;
   animation-duration: 0.3s;
   animation-timing-function: ease-in-out;
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
 }
 
 .sc-chat-window.closed {
   opacity: 0;
   display: none;
   bottom: 90px;
+}
+
+.sc-chat-window.expanded {
+  width: 600px;
+  max-height: calc(100% - 190px);
+  height: calc(100% - 190px);
+  transition: all 0.3s ease-in-out;
 }
 
 @keyframes fadeIn {
